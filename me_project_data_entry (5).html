@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M&E Project Data Entry System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1B2E;
+    --navy-mid: #162944;
+    --navy-light: #1E3A5F;
+    --teal: #00A896;
+    --teal-light: #00C4AF;
+    --teal-dim: rgba(0,168,150,0.12);
+    --amber: #F5A623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --red: #E05252;
+    --red-dim: rgba(224,82,82,0.1);
+    --green: #27AE60;
+    --green-dim: rgba(39,174,96,0.1);
+    --text-primary: #E8EDF4;
+    --text-secondary: #8DA0B8;
+    --text-muted: #4E6680;
+    --border: rgba(255,255,255,0.07);
+    --border-strong: rgba(255,255,255,0.13);
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.07);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── SIDEBAR ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--navy-mid);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-tag {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--teal);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .sidebar-nav { padding: 20px 12px; flex: 1; }
+
+  .nav-section-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 0 12px;
+    margin-bottom: 6px;
+    margin-top: 20px;
+  }
+
+  .nav-section-label:first-child { margin-top: 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    text-decoration: none;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-item:hover { background: var(--surface-hover); color: var(--text-primary); }
+  .nav-item.active { background: var(--teal-dim); color: var(--teal-light); }
+
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--border);
+    padding: 0 36px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .topbar-breadcrumb span { color: var(--text-secondary); }
+  .topbar-breadcrumb .sep { color: var(--text-muted); }
+
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--teal-dim);
+    border: 1px solid var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal-light);
+  }
+
+  .content { flex: 1; overflow-y: auto; padding: 40px 36px 60px; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .page-header-left {}
+
+  .page-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle { font-size: 14px; color: var(--text-secondary); font-weight: 300; }
+
+  .page-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* ── STEPS ── */
+  .steps-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 6px;
+    overflow-x: auto;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .step:hover { background: var(--surface-hover); }
+  .step.active { background: var(--teal-dim); }
+  .step.done { opacity: 0.6; }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--surface-hover);
+    border: 1px solid var(--border-strong);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .step.active .step-num { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .step.done .step-num { background: var(--green); border-color: var(--green); color: #fff; font-size: 12px; }
+
+  .step-label { font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
+  .step.active .step-label { color: var(--teal-light); font-weight: 500; }
+
+  .step-divider { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--teal-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-icon svg { width: 18px; height: 18px; color: var(--teal-light); }
+
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .card-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-grid { display: grid; gap: 20px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .required { color: var(--teal); }
+
+  .field-input,
+  .field-select,
+  .field-textarea {
+    background: var(--navy-mid);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 11px 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .field-input::placeholder, .field-textarea::placeholder { color: var(--text-muted); }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,168,150,0.12);
+  }
+
+  .field-select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238DA0B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    appearance: none;
+  }
+
+  .field-select option { background: var(--navy-mid); color: var(--text-primary); }
+
+  .field-textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+  .field-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+
+  /* ── INLINE DOUBLE ── */
+  .input-row { display: flex; gap: 10px; }
+  .input-row .field-input { flex: 1; }
+
+  /* ── TARGET ACTUAL WIDGET ── */
+  .ta-widget {
+    background: var(--navy-mid);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ta-row { display: flex; align-items: center; gap: 10px; }
+  .ta-label { font-size: 12px; color: var(--text-muted); width: 56px; flex-shrink: 0; }
+  .ta-input {
+    flex: 1;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .ta-input:focus { border-color: var(--teal); }
+  .ta-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+  .ta-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ta-pct-label { font-size: 12px; color: var(--text-muted); }
+  .ta-pct-value { font-size: 18px; font-weight: 600; color: var(--teal-light); }
+  .ta-pct-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 6px; }
+  .ta-pct-fill { height: 100%; border-radius: 2px; background: var(--teal); transition: width 0.3s; }
+
+  /* ── MILESTONES ── */
+  .milestone-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .milestone-item {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .milestone-drag {
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: grab;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .milestone-fields { flex: 1; display: grid; grid-template-columns: 1fr 1fr 140px; gap: 10px; }
+  .milestone-input {
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 11px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  .milestone-input::placeholder { color: var(--text-muted); }
+  .milestone-input:focus { border-color: var(--teal); }
+
+  .milestone-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 5px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .milestone-del:hover { background: var(--red-dim); color: var(--red); }
+
+  .add-row-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  .add-row-btn:hover { border-color: var(--teal); color: var(--teal-light); background: var(--teal-dim); }
+
+  /* ── RISK TABLE ── */
+  .risk-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr; gap: 8px; }
+  .risk-header { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: var(--text-muted); padding: 4px 10px; text-transform: uppercase; }
+  .risk-row {
+    display: contents;
+  }
+  .risk-cell {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .risk-input {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    width: 100%;
+  }
+  .risk-input::placeholder { color: var(--text-muted); }
+  .risk-select {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    width: 100%;
+    cursor: pointer;
+    appearance: none;
+  }
+  .risk-select option { background: var(--navy-mid); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--teal-light); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover { background: var(--surface-hover); color: var(--text-primary); }
+
+  .btn-danger {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid rgba(224,82,82,0.2);
+  }
+  .btn-danger:hover { background: rgba(224,82,82,0.2); }
+
+  .btn-sm { padding: 7px 14px; font-size: 12.5px; }
+
+  /* ── STATUS TAG ── */
+  .status-select-wrap { position: relative; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-active { background: var(--green-dim); color: var(--green); }
+  .status-active .status-dot { background: var(--green); }
+  .status-planning { background: var(--amber-dim); color: var(--amber); }
+  .status-planning .status-dot { background: var(--amber); }
+  .status-closed { background: var(--surface-hover); color: var(--text-muted); }
+  .status-closed .status-dot { background: var(--text-muted); }
+  .status-review { background: var(--teal-dim); color: var(--teal-light); }
+  .status-review .status-dot { background: var(--teal); }
+
+  /* ── FORM FOOTER ── */
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    background: var(--navy-mid);
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-info { font-size: 12px; color: var(--text-muted); }
+  .footer-actions { display: flex; gap: 10px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 4px 0 20px; }
+
+  /* ── SUMMARY STRIP ── */
+  .summary-strip {
+    display: flex;
+    gap: 16px;
+    background: var(--teal-dim);
+    border: 1px solid rgba(0,168,150,0.2);
+    border-radius: var(--radius-lg);
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .summary-item { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 120px; }
+  .summary-item-label { font-size: 11px; color: rgba(0,196,175,0.6); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .summary-item-value { font-size: 14px; color: var(--teal-light); font-weight: 500; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .content { padding: 24px 20px 80px; }
+    .topbar { padding: 0 20px; }
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    .field.span-2, .field.span-3 { grid-column: span 1; }
+    .milestone-fields { grid-template-columns: 1fr; }
+    .risk-grid { grid-template-columns: 1fr 1fr; }
+    .card { padding: 20px; }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    right: 24px;
+    background: var(--navy-mid);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font-size: 13.5px;
+    color: var(--teal-light);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.25s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── SECTION TOGGLE ── */
+  .section-page { display: none; }
+  .section-page.active { display: block; }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section-page.active { animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-tag">M&amp;E System</div>
+      <div class="brand-name">Project Monitor</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Data Entry</div>
+      <button class="nav-item active" onclick="goToStep(0)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        Project Profile
+      </button>
+      <button class="nav-item" onclick="goToStep(1)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Indicators &amp; Targets
+      </button>
+      <button class="nav-item" onclick="goToStep(2)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Milestones
+      </button>
+      <button class="nav-item" onclick="goToStep(3)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Risks &amp; Assumptions
+      </button>
+      <button class="nav-item" onclick="goToStep(4)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Review &amp; Submit
+      </button>
+
+      <div class="nav-section-label">Quick Links</div>
+      <button class="nav-item" onclick="showToast('Opening project registry…')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Project Registry
+      </button>
+      <button class="nav-item" onclick="showToast('Loading reports dashboard…')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Reports
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-weight:500; color: var(--text-secondary); margin-bottom:2px;">M&amp;E Data System v2.4</div>
+      <div>© 2025 Monitoring Unit</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-breadcrumb">
+        Projects <span class="sep">›</span> <span>New Project Entry</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="saveDraft()">Save Draft</button>
+        <div class="avatar">MW</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">New Entry</div>
+          <div class="page-title">M&amp;E Project Registration</div>
+          <div class="page-subtitle">Complete all sections to register a project in the monitoring system</div>
+        </div>
+      </div>
+
+      <!-- STEPS BAR -->
+      <div class="steps-bar">
+        <div class="step active" id="step-tab-0" onclick="goToStep(0)">
+          <div class="step-num" id="step-num-0">1</div>
+          <div class="step-label">Project Profile</div>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-tab-1" onclick="goToStep(1)">
+          <div class="step-num" id="step-num-1">2</div>
+          <div class="step-label">Indicators</div>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-tab-2" onclick="goToStep(2)">
+          <div class="step-num" id="step-num-2">3</div>
+          <div class="step-label">Milestones</div>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-tab-3" onclick="goToStep(3)">
+          <div class="step-num" id="step-num-3">4</div>
+          <div class="step-label">Risks</div>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step" id="step-tab-4" onclick="goToStep(4)">
+          <div class="step-num" id="step-num-4">5</div>
+          <div class="step-label">Review</div>
+        </div>
+      </div>
+
+      <!-- ═══════════ STEP 1: PROJECT PROFILE ═══════════ -->
+      <div class="section-page active" id="page-0">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Project Identification</div>
+              <div class="card-subtitle">Basic project details and classification</div>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label class="field-label">Project Title <span class="required">*</span></label>
+              <input type="text" class="field-input" id="proj-title" placeholder="Full project name as per funding agreement">
+            </div>
+            <div class="field">
+              <label class="field-label">Project Code / ID <span class="required">*</span></label>
+              <input type="text" class="field-input" id="proj-code" placeholder="e.g. KE-2025-WASH-004">
+            </div>
+            <div class="field">
+              <label class="field-label">Implementing Organisation <span class="required">*</span></label>
+              <input type="text" class="field-input" id="proj-org" placeholder="Lead implementing partner">
+            </div>
+            <div class="field">
+              <label class="field-label">Donor / Funder</label>
+              <input type="text" class="field-input" id="proj-donor" placeholder="Primary funding source">
+            </div>
+            <div class="field">
+              <label class="field-label">Thematic Area <span class="required">*</span></label>
+              <select class="field-select" id="proj-theme">
+                <option value="">Select thematic area</option>
+                <option>Health &amp; Nutrition</option>
+                <option>WASH</option>
+                <option>Education</option>
+                <option>Food Security &amp; Livelihoods</option>
+                <option>Gender &amp; Social Inclusion</option>
+                <option>Governance &amp; Accountability</option>
+                <option>Environment &amp; Climate</option>
+                <option>Emergency Response</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Project Status</label>
+              <select class="field-select" id="proj-status">
+                <option value="planning">Planning</option>
+                <option value="active" selected>Active / Implementation</option>
+                <option value="review">Under Review</option>
+                <option value="closed">Closed / Completed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Start Date <span class="required">*</span></label>
+              <input type="date" class="field-input" id="proj-start">
+            </div>
+            <div class="field">
+              <label class="field-label">End Date <span class="required">*</span></label>
+              <input type="date" class="field-input" id="proj-end">
+            </div>
+            <div class="field span-2">
+              <label class="field-label">Project Description / Objective</label>
+              <textarea class="field-textarea" id="proj-desc" placeholder="Briefly describe the project goal, key outputs, and target population…" style="min-height:100px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Geographic Scope &amp; Coverage</div>
+              <div class="card-subtitle">Implementation locations and beneficiary reach</div>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label class="field-label">Country <span class="required">*</span></label>
+              <select class="field-select" id="proj-country">
+                <option value="">Select country</option>
+                <option selected>Kenya</option>
+                <option>Uganda</option>
+                <option>Tanzania</option>
+                <option>Ethiopia</option>
+                <option>Rwanda</option>
+                <option>Somalia</option>
+                <option>South Sudan</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">County / Region</label>
+              <input type="text" class="field-input" id="proj-county" placeholder="e.g. Turkana, Kilifi, Mandera">
+            </div>
+            <div class="field">
+              <label class="field-label">Sub-county / District</label>
+              <input type="text" class="field-input" id="proj-subcounty" placeholder="Specific areas">
+            </div>
+            <div class="field">
+              <label class="field-label">Total Beneficiaries (Target)</label>
+              <input type="number" class="field-input" id="proj-ben-total" placeholder="0" min="0">
+            </div>
+            <div class="field">
+              <label class="field-label">Female Beneficiaries</label>
+              <input type="number" class="field-input" id="proj-ben-female" placeholder="0" min="0">
+            </div>
+            <div class="field">
+              <label class="field-label">Male Beneficiaries</label>
+              <input type="number" class="field-input" id="proj-ben-male" placeholder="0" min="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Project Team</div>
+              <div class="card-subtitle">Key contacts responsible for M&amp;E data</div>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label class="field-label">Project Manager <span class="required">*</span></label>
+              <input type="text" class="field-input" id="proj-pm" placeholder="Full name">
+            </div>
+            <div class="field">
+              <label class="field-label">PM Email</label>
+              <input type="email" class="field-input" id="proj-pm-email" placeholder="name@organisation.org">
+            </div>
+            <div class="field">
+              <label class="field-label">M&amp;E Officer <span class="required">*</span></label>
+              <input type="text" class="field-input" id="proj-meo" placeholder="Full name">
+            </div>
+            <div class="field">
+              <label class="field-label">M&amp;E Officer Email</label>
+              <input type="email" class="field-input" id="proj-meo-email" placeholder="name@organisation.org">
+            </div>
+            <div class="field">
+              <label class="field-label">Reporting Period</label>
+              <select class="field-select" id="proj-rperiod">
+                <option>Monthly</option>
+                <option>Quarterly</option>
+                <option selected>Semi-annual</option>
+                <option>Annual</option>
+                <option>Ad hoc / Upon request</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Total Budget (USD)</label>
+              <input type="number" class="field-input" id="proj-budget" placeholder="0.00" min="0" step="0.01">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════ STEP 2: INDICATORS ═══════════ -->
+      <div class="section-page" id="page-1">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Performance Indicators &amp; Targets</div>
+              <div class="card-subtitle">Enter each indicator with baseline, target, and actual values</div>
+            </div>
+            <div style="margin-left:auto;">
+              <button class="btn btn-primary btn-sm" onclick="addIndicator()">+ Add Indicator</button>
+            </div>
+          </div>
+
+          <div id="indicator-list">
+            <!-- Populated by JS -->
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══════════ STEP 3: MILESTONES ═══════════ -->
+      <div class="section-page" id="page-2">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Project Milestones &amp; Activities</div>
+              <div class="card-subtitle">Key deliverables, due dates, and completion status</div>
+            </div>
+          </div>
+
+          <div class="milestone-list" id="milestone-list"></div>
+          <div style="margin-top:10px;">
+            <button class="add-row-btn" onclick="addMilestone()">
+              <span style="font-size:16px;line-height:1;">+</span> Add milestone
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ STEP 4: RISKS ═══════════ -->
+      <div class="section-page" id="page-3">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Risk &amp; Assumptions Register</div>
+              <div class="card-subtitle">Identify key risks, likelihood, impact, and mitigation strategies</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <div class="risk-grid">
+              <div class="risk-header">Risk / Assumption</div>
+              <div class="risk-header">Likelihood</div>
+              <div class="risk-header">Impact</div>
+              <div class="risk-header">Mitigation Strategy</div>
+            </div>
+          </div>
+
+          <div id="risk-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+          <div style="margin-top:12px;">
+            <button class="add-row-btn" onclick="addRisk()">
+              <span style="font-size:16px;line-height:1;">+</span> Add risk / assumption
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Key Assumptions</div>
+              <div class="card-subtitle">External conditions required for project success</div>
+            </div>
+          </div>
+          <div class="field">
+            <textarea class="field-textarea" id="key-assumptions" placeholder="List key assumptions underpinning the project logic, e.g. government cooperation, stable security context, continued funding…" style="min-height:110px;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ STEP 5: REVIEW ═══════════ -->
+      <div class="section-page" id="page-4">
+
+        <div class="summary-strip" id="review-summary">
+          <div class="summary-item">
+            <div class="summary-item-label">Project</div>
+            <div class="summary-item-value" id="rev-title">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Code</div>
+            <div class="summary-item-value" id="rev-code">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Indicators</div>
+            <div class="summary-item-value" id="rev-indicators">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Milestones</div>
+            <div class="summary-item-value" id="rev-milestones">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">Risks</div>
+            <div class="summary-item-value" id="rev-risks">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Declaration &amp; Submission</div>
+              <div class="card-subtitle">Confirm accuracy before submitting to the M&amp;E database</div>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label class="field-label">Submitted By <span class="required">*</span></label>
+              <input type="text" class="field-input" id="sub-name" placeholder="Your full name">
+            </div>
+            <div class="field">
+              <label class="field-label">Designation</label>
+              <input type="text" class="field-input" id="sub-role" placeholder="Your job title">
+            </div>
+            <div class="field">
+              <label class="field-label">Submission Date</label>
+              <input type="date" class="field-input" id="sub-date">
+            </div>
+            <div class="field">
+              <label class="field-label">Data Collection Method</label>
+              <select class="field-select" id="sub-method">
+                <option>Direct observation</option>
+                <option>Key informant interviews</option>
+                <option>Household survey</option>
+                <option>Focus group discussion</option>
+                <option>Administrative / secondary data</option>
+                <option>Mixed methods</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label class="field-label">Additional Remarks / Data Quality Notes</label>
+              <textarea class="field-textarea" id="sub-remarks" placeholder="Any notes on data quality, collection challenges, or caveats the reviewer should know…"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border); display:flex; align-items:flex-start; gap:12px;">
+            <input type="checkbox" id="declaration-check" style="margin-top:3px; accent-color:var(--teal); width:15px; height:15px; flex-shrink:0; cursor:pointer;">
+            <label for="declaration-check" style="font-size:13px; color:var(--text-secondary); cursor:pointer; line-height:1.6;">
+              I confirm that the information entered is accurate and complete to the best of my knowledge, and has been verified against source documents.
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+    <!-- FORM FOOTER -->
+    <div class="form-footer">
+      <div class="footer-info" id="footer-info">Step 1 of 5 — Project Profile</div>
+      <div class="footer-actions">
+        <button class="btn btn-ghost" id="btn-back" onclick="prevStep()" style="display:none;">← Back</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Continue →</button>
+        <button class="btn btn-primary" id="btn-submit" onclick="submitForm()" style="display:none;">Submit Project →</button>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentStep = 0;
+const totalSteps = 5;
+const stepLabels = ['Project Profile','Indicators & Targets','Milestones','Risks & Assumptions','Review & Submit'];
+let indicators = [];
+let milestones = [];
+let risks = [];
+let indIdCounter = 1;
+let milIdCounter = 1;
+let riskIdCounter = 1;
+
+// ── NAVIGATION ──
+function goToStep(n) {
+  document.getElementById('page-' + currentStep).classList.remove('active');
+  document.querySelectorAll('.nav-item').forEach((el,i) => {
+    el.classList.toggle('active', i === n);
+  });
+  currentStep = n;
+  document.getElementById('page-' + currentStep).classList.add('active');
+  updateStepUI();
+  if (n === 4) populateReview();
+  window.scrollTo(0,0);
+}
+
+function nextStep() {
+  if (currentStep < totalSteps - 1) goToStep(currentStep + 1);
+}
+
+function prevStep() {
+  if (currentStep > 0) goToStep(currentStep - 1);
+}
+
+function updateStepUI() {
+  for (let i = 0; i < totalSteps; i++) {
+    const tab = document.getElementById('step-tab-' + i);
+    const num = document.getElementById('step-num-' + i);
+    tab.classList.remove('active','done');
+    if (i < currentStep) {
+      tab.classList.add('done');
+      num.textContent = '✓';
+    } else if (i === currentStep) {
+      tab.classList.add('active');
+      num.textContent = i + 1;
+    } else {
+      num.textContent = i + 1;
+    }
+  }
+  document.getElementById('footer-info').textContent = 'Step ' + (currentStep+1) + ' of ' + totalSteps + ' — ' + stepLabels[currentStep];
+  document.getElementById('btn-back').style.display = currentStep > 0 ? 'inline-flex' : 'none';
+  document.getElementById('btn-next').style.display = currentStep < totalSteps - 1 ? 'inline-flex' : 'none';
+  document.getElementById('btn-submit').style.display = currentStep === totalSteps - 1 ? 'inline-flex' : 'none';
+}
+
+// ── INDICATORS ──
+function addIndicator() {
+  const id = indIdCounter++;
+  indicators.push({ id });
+  renderIndicators();
+}
+
+function removeIndicator(id) {
+  indicators = indicators.filter(i => i.id !== id);
+  renderIndicators();
+}
+
+function renderIndicators() {
+  const list = document.getElementById('indicator-list');
+  if (!indicators.length) {
+    list.innerHTML = '<div style="text-align:center; padding:32px 0; color:var(--text-muted); font-size:14px;">No indicators added yet. Click "+ Add Indicator" above.</div>';
+    return;
+  }
+  list.innerHTML = indicators.map((ind, idx) => `
+    <div style="background:var(--navy-mid); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <div style="font-size:12px; font-weight:600; color:var(--teal); letter-spacing:0.05em; text-transform:uppercase;">Indicator ${idx+1}</div>
+        <button class="btn btn-danger btn-sm" onclick="removeIndicator(${ind.id})">Remove</button>
+      </div>
+      <div class="form-grid form-grid-2" style="margin-bottom:14px;">
+        <div class="field span-2">
+          <label class="field-label">Indicator Name / Description <span class="required">*</span></label>
+          <input type="text" class="field-input" placeholder="e.g. # of community health workers trained (disaggregated by sex)">
+        </div>
+        <div class="field">
+          <label class="field-label">Output / Result Level</label>
+          <select class="field-select">
+            <option>Output</option>
+            <option>Outcome</option>
+            <option>Impact</option>
+            <option>Process / Activity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Unit of Measurement</label>
+          <input type="text" class="field-input" placeholder="e.g. Number, %, Score, KG">
+        </div>
+        <div class="field">
+          <label class="field-label">Data Source</label>
+          <input type="text" class="field-input" placeholder="e.g. Training register, Survey">
+        </div>
+        <div class="field">
+          <label class="field-label">Collection Frequency</label>
+          <select class="field-select">
+            <option>Monthly</option>
+            <option>Quarterly</option>
+            <option selected>Semi-annual</option>
+            <option>Annual</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label" style="display:block; margin-bottom:10px;">Baseline, Target &amp; Actual</label>
+      <div class="ta-widget" id="ta-widget-${ind.id}">
+        <div class="ta-row">
+          <div class="ta-label">Baseline</div>
+          <input type="number" class="ta-input" placeholder="Starting value" id="baseline-${ind.id}">
+        </div>
+        <div class="ta-row">
+          <div class="ta-label">Target</div>
+          <input type="number" class="ta-input" placeholder="Target value" id="target-${ind.id}" oninput="calcPct(${ind.id})">
+        </div>
+        <div class="ta-row">
+          <div class="ta-label">Actual</div>
+          <input type="number" class="ta-input" placeholder="Actual achieved" id="actual-${ind.id}" oninput="calcPct(${ind.id})">
+        </div>
+        <div class="ta-result">
+          <div>
+            <div class="ta-pct-label">Achievement Rate</div>
+            <div class="ta-pct-bar"><div class="ta-pct-fill" id="bar-${ind.id}" style="width:0%;"></div></div>
+          </div>
+          <div class="ta-pct-value" id="pct-${ind.id}">—</div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label class="field-label">Remarks / Data Quality Notes</label>
+        <input type="text" class="field-input" placeholder="Challenges, caveats, or data source limitations…">
+      </div>
+    </div>
+  `).join('');
+}
+
+function calcPct(id) {
+  const t = parseFloat(document.getElementById('target-'+id)?.value) || 0;
+  const a = parseFloat(document.getElementById('actual-'+id)?.value) || 0;
+  const pctEl = document.getElementById('pct-'+id);
+  const barEl = document.getElementById('bar-'+id);
+  if (!t) { pctEl.textContent = '—'; barEl.style.width = '0%'; pctEl.style.color = 'var(--teal-light)'; return; }
+  const p = Math.round((a/t)*100);
+  pctEl.textContent = p + '%';
+  barEl.style.width = Math.min(p,100) + '%';
+  barEl.style.background = p >= 80 ? '#27AE60' : p >= 50 ? '#F5A623' : '#E05252';
+  pctEl.style.color = p >= 80 ? '#27AE60' : p >= 50 ? '#F5A623' : '#E05252';
+}
+
+// ── MILESTONES ──
+function addMilestone() {
+  const id = milIdCounter++;
+  milestones.push({ id });
+  renderMilestones();
+}
+
+function removeMilestone(id) {
+  milestones = milestones.filter(m => m.id !== id);
+  renderMilestones();
+}
+
+function renderMilestones() {
+  const list = document.getElementById('milestone-list');
+  if (!milestones.length) {
+    list.innerHTML = '<div style="text-align:center; padding:24px 0; color:var(--text-muted); font-size:14px;">No milestones added yet.</div>';
+    return;
+  }
+  list.innerHTML = milestones.map((m, idx) => `
+    <div class="milestone-item">
+      <div class="milestone-drag">⠿</div>
+      <div style="flex:1;">
+        <div style="font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:8px;">Milestone ${idx+1}</div>
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; flex-wrap:wrap;">
+          <input type="text" class="milestone-input" placeholder="Milestone / deliverable description">
+          <input type="date" class="milestone-input" title="Due date">
+          <select class="milestone-input" style="cursor:pointer;">
+            <option>Not started</option>
+            <option>In progress</option>
+            <option>Completed</option>
+            <option>Delayed</option>
+            <option>Cancelled</option>
+          </select>
+          <input type="text" class="milestone-input" placeholder="Responsible person">
+        </div>
+      </div>
+      <button class="milestone-del" onclick="removeMilestone(${m.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ── RISKS ──
+function addRisk() {
+  const id = riskIdCounter++;
+  risks.push({ id });
+  renderRisks();
+}
+
+function removeRisk(id) {
+  risks = risks.filter(r => r.id !== id);
+  renderRisks();
+}
+
+function renderRisks() {
+  const list = document.getElementById('risk-list');
+  if (!risks.length) {
+    list.innerHTML = '<div style="text-align:center; padding:24px 0; color:var(--text-muted); font-size:14px;">No risks added yet.</div>';
+    return;
+  }
+  list.innerHTML = risks.map((r, idx) => `
+    <div style="display:flex; align-items:stretch; gap:8px;">
+      <div class="risk-grid" style="flex:1; align-items:center;">
+        <div class="risk-cell"><input class="risk-input" type="text" placeholder="Describe the risk or assumption…"></div>
+        <div class="risk-cell">
+          <select class="risk-select">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div class="risk-cell">
+          <select class="risk-select">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div class="risk-cell"><input class="risk-input" type="text" placeholder="Mitigation strategy…"></div>
+      </div>
+      <button class="milestone-del" onclick="removeRisk(${r.id})" style="align-self:center;">✕</button>
+    </div>
+  `).join('');
+}
+
+// ── REVIEW ──
+function populateReview() {
+  const title = document.getElementById('proj-title')?.value || '—';
+  const code = document.getElementById('proj-code')?.value || '—';
+  document.getElementById('rev-title').textContent = title.length > 30 ? title.slice(0,30)+'…' : title;
+  document.getElementById('rev-code').textContent = code;
+  document.getElementById('rev-indicators').textContent = indicators.length;
+  document.getElementById('rev-milestones').textContent = milestones.length;
+  document.getElementById('rev-risks').textContent = risks.length;
+  const today = new Date().toISOString().split('T')[0];
+  const subDate = document.getElementById('sub-date');
+  if (!subDate.value) subDate.value = today;
+}
+
+// ── SUBMIT ──
+function submitForm() {
+  const checked = document.getElementById('declaration-check').checked;
+  if (!checked) { showToast('Please tick the declaration checkbox to confirm.'); return; }
+  const name = document.getElementById('sub-name')?.value.trim();
+  if (!name) { showToast('Please enter your name in the declaration section.'); return; }
+  showToast('✓ Project submitted successfully to the M&E database!');
+  setTimeout(() => {
+    document.querySelectorAll('.field-input, .field-textarea').forEach(el => el.value = '');
+    document.getElementById('declaration-check').checked = false;
+    indicators = []; milestones = []; risks = [];
+    renderIndicators(); renderMilestones(); renderRisks();
+    goToStep(0);
+  }, 2200);
+}
+
+// ── DRAFT ──
+function saveDraft() { showToast('Draft saved at ' + new Date().toLocaleTimeString()); }
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+renderIndicators();
+renderMilestones();
+renderRisks();
+// Add one default of each
+addIndicator();
+addMilestone();
+addRisk();
+updateStepUI();
+</script>
+</body>
+</html>
